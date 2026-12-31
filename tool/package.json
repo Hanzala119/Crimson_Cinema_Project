@@ -1,0 +1,20 @@
+{
+  "name": "crimson-cinema-migration",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Dry-run-first Firestore seed for Crimson Cinemas",
+  "scripts": {
+    "plan": "node migrate_crimson_cinema.js --print-plan",
+    "docs": "node migrate_crimson_cinema.js --print-docs",
+    "migrate": "node migrate_crimson_cinema.js",
+    "migrate:write": "node migrate_crimson_cinema.js --write",
+    "migrate:update": "node migrate_crimson_cinema.js --write --update"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase-tools": "^14.27.0"
+  }
+}

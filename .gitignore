@@ -1,0 +1,73 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IDE & editor files
+*.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+.github/java-upgrade/
+.github/modernize/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication & obfuscation
+app.*.symbols
+app.*.map.json
+
+# Android build & compiler caches
+/android/build/
+/android/app/debug
+/android/app/profile
+/android/app/release
+/android/.kotlin/
+/android/local.properties
+
+# Node.js dependencies (migration & emulator tools)
+**/node_modules/
+
+# Credentials, secrets & Firebase client config files with API keys
+# Regenerate locally via `flutterfire configure` / Firebase Console.
+.env
+.env.*
+*.pem
+*.p12
+*.jks
+*.keystore
+*firebase-adminsdk*.json
+*service-account*.json
+*service_account*.json
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+lib/firebase_options.dart
+
+# Local diagnostic, crash & UI dump files
+token.txt
+uid.txt
+test_email.txt
+native_diag_log*.txt
+firebase_support_diagnostic.md
+ui_*.xml
+hs_err_pid*.log
+replay_pid*.log

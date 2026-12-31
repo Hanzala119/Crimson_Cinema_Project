@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crimson Cinemas App Design</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;500;600;700&display=swap');
+
+    :root {
+      --page: #0a0a0b;
+      --surface: #17171a;
+      --screen: #0f0f11;
+      --ink: #f5f5f6;
+      --muted: #9a9aa3;
+      --red: #e50914;
+      --red-dark: #8f0710;
+      --red-soft: #2a0d10;
+      --line: #2a2a2f;
+      --booked: #5a5a62;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Poppins, Arial, sans-serif;
+    }
+
+    button, input { font: inherit; }
+
+    .review-header { max-width: 1120px; margin: 38px auto 26px; padding: 0 20px; }
+    .review-header span { color: var(--red); font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+    .review-header h1 { margin: 8px 0; font-family: "Bebas Neue", Poppins, sans-serif; font-weight: 400; font-size: clamp(34px, 5vw, 52px); letter-spacing: .02em; }
+    .review-header p { max-width: 720px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+
+    .screen-grid { display: grid; grid-template-columns: repeat(3, 360px); justify-content: center; gap: 32px; padding: 0 20px 36px; }
+    .screen-grid > section { min-width: 0; }
+    .screen-label { display: flex; justify-content: space-between; margin: 0 4px 10px; color: var(--muted); font-size: 12px; }
+    .screen-label strong { color: var(--ink); font-weight: 600; }
+
+    .phone {
+      position: relative; width: min(360px, 100%); height: 780px; margin-inline: auto; overflow: hidden;
+      background: var(--screen); border: 8px solid #26262b; border-radius: 36px;
+      box-shadow: 0 18px 50px rgba(229, 9, 20, .14);
+    }
+
+    .status-bar { height: 30px; padding: 9px 20px 0; display: flex; justify-content: space-between; font-size: 10px; font-weight: 600; }
+    .status-icons { letter-spacing: 2px; }
+    .content { height: calc(100% - 30px); overflow-y: auto; padding: 13px 20px 100px; scrollbar-width: none; }
+    .content::-webkit-scrollbar { display: none; }
+    .content.no-nav { padding-bottom: 24px; }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+    .brand { font-family: "Bebas Neue", sans-serif; font-size: 28px; letter-spacing: .04em; line-height: 1; }
+    .brand i { color: var(--red); font-style: normal; }
+    .sub { color: var(--muted); font-size: 11px; }
+
+    .icon-btn {
+      display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line);
+      border-radius: 14px; background: var(--surface); color: var(--ink); font-size: 18px; cursor: pointer;
+    }
+
+    h2 { margin: 4px 0 16px; font-family: "Bebas Neue", sans-serif; font-weight: 400; font-size: 34px; line-height: 1.05; letter-spacing: .02em; }
+    h3 { margin: 0; font-size: 15px; font-weight: 600; }
+
+    .chips { display: flex; gap: 8px; margin-bottom: 18px; }
+    .chip { padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); font-size: 11px; cursor: pointer; }
+    .chip.active { border-color: var(--red); background: var(--red); color: #fff; font-weight: 600; }
+
+    .poster {
+      position: relative; display: flex; align-items: flex-end; overflow: hidden; border-radius: 16px;
+      padding: 12px; font-family: "Bebas Neue", sans-serif; font-size: 24px; line-height: 1; letter-spacing: .03em; color: #fff;
+    }
+    .p1 { background: linear-gradient(160deg, #e50914 0%, #3d0509 60%, #000 100%); }
+    .p2 { background: linear-gradient(160deg, #2b2b30 0%, #8f0710 70%, #1a0204 100%); }
+    .p3 { background: linear-gradient(160deg, #000 0%, #4a4a52 55%, #e50914 130%); }
+    .p4 { background: linear-gradient(160deg, #b30710 0%, #17171a 80%); }
+
+    .hero { height: 190px; margin-bottom: 8px; font-size: 38px; padding: 16px; }
+    .hero small { position: absolute; top: 14px; left: 16px; padding: 4px 9px; border-radius: 8px; background: rgba(0,0,0,.55); font-family: Poppins, sans-serif; font-size: 10px; letter-spacing: 0; }
+
+    .section-title { display: flex; align-items: center; justify-content: space-between; margin: 22px 0 12px; }
+    .section-title a { color: var(--red); font-size: 11px; text-decoration: none; }
+
+    .movie-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .movie .poster { height: 170px; }
+    .movie strong { display: block; margin-top: 8px; font-size: 12px; font-weight: 600; }
+    .movie span { color: var(--muted); font-size: 10px; }
+
+    .bottom-nav {
+      position: absolute; right: 14px; bottom: 12px; left: 14px; height: 58px; display: grid; grid-template-columns: repeat(3, 1fr);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+    }
+    .nav-item { display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); font-size: 10px; cursor: pointer; }
+    .nav-item.active { color: var(--red); font-weight: 600; }
+
+    .primary-button {
+      width: 100%; min-height: 50px; border: 0; border-radius: 14px; background: var(--red); color: #fff; font-weight: 700; cursor: pointer;
+    }
+    .primary-button:hover { background: #ff1f2b; }
+    .ghost-button { width: 100%; min-height: 46px; margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; background: transparent; color: var(--ink); font-weight: 500; cursor: pointer; }
+    .sticky-cta { position: absolute; right: 20px; bottom: 20px; left: 20px; }
+
+    .banner { height: 210px; margin: 0 -20px 16px; border-radius: 0 0 28px 28px; font-size: 44px; padding: 20px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+    .tag { padding: 5px 10px; border-radius: 8px; background: var(--red-soft); color: #ff6b73; font-size: 10px; font-weight: 600; }
+    .tag.grey { background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
+    p.desc { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.75; }
+    .cast { display: flex; gap: 12px; }
+    .cast div { text-align: center; font-size: 10px; color: var(--muted); }
+    .cast b { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto 5px; border-radius: 50%; background: var(--surface); border: 1px solid var(--red-dark); color: var(--ink); font-size: 13px; }
+
+    .screen-curve { height: 34px; margin: 6px 14px 22px; border-top: 4px solid var(--red); border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: linear-gradient(to bottom, rgba(229,9,20,.28), transparent); text-align: center; color: var(--muted); font-size: 10px; padding-top: 10px; }
+    .seat-map { display: grid; gap: 8px; justify-content: center; }
+    .seat-row { display: flex; align-items: center; gap: 6px; }
+    .seat-row em { width: 14px; color: var(--muted); font-size: 10px; font-style: normal; }
+    .seat { width: 28px; height: 28px; border: 1px solid #3a3a41; border-radius: 8px 8px 5px 5px; background: #26262b; cursor: pointer; padding: 0; }
+    .seat.gap { visibility: hidden; }
+    .seat.booked { background: repeating-linear-gradient(45deg, var(--booked), var(--booked) 4px, #3f3f46 4px, #3f3f46 8px); border-color: var(--booked); cursor: not-allowed; }
+    .seat.selected { background: var(--red); border-color: #ff5c64; box-shadow: 0 0 10px rgba(229,9,20,.6); }
+    .legend { display: flex; justify-content: center; gap: 16px; margin: 20px 0 16px; color: var(--muted); font-size: 10px; }
+    .legend span { display: flex; align-items: center; gap: 6px; }
+    .legend i { width: 14px; height: 14px; border-radius: 4px; background: #26262b; border: 1px solid #3a3a41; }
+    .legend i.b { background: var(--booked); border-color: var(--booked); }
+    .legend i.s { background: var(--red); border-color: var(--red); }
+
+    .card { padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .summary-row { display: flex; justify-content: space-between; padding: 7px 0; font-size: 12px; color: var(--muted); }
+    .summary-row b { color: var(--ink); font-weight: 500; }
+    .summary-row.total { margin-top: 6px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 14px; }
+    .summary-row.total b { color: var(--red); font-weight: 700; font-size: 17px; }
+
+    .method { display: flex; align-items: center; gap: 12px; padding: 13px; margin-bottom: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; font-size: 12px; cursor: pointer; }
+    .method.active { border-color: var(--red); background: var(--red-soft); }
+    .method .ico { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: #26262b; font-size: 11px; font-weight: 700; }
+    .method .dot { margin-left: auto; width: 16px; height: 16px; border: 2px solid #4a4a52; border-radius: 50%; }
+    .method.active .dot { border-color: var(--red); background: radial-gradient(var(--red) 45%, transparent 50%); }
+
+    label { display: grid; gap: 7px; margin-bottom: 12px; color: var(--muted); font-size: 11px; }
+    input { width: 100%; min-height: 46px; padding: 0 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--screen); color: var(--ink); outline: none; }
+    input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(229,9,20,.25); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .dimmed { filter: blur(3px) brightness(.4); pointer-events: none; }
+    .overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.55); }
+    .modal { width: 100%; padding: 28px 22px 22px; text-align: center; background: var(--surface); border: 1px solid var(--red-dark); border-radius: 26px; box-shadow: 0 0 50px rgba(229,9,20,.3); }
+    .check { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto 16px; border-radius: 50%; background: var(--red); color: #fff; font-size: 38px; box-shadow: 0 0 0 10px var(--red-soft); }
+    .modal h2 { margin-bottom: 8px; }
+    .modal p { margin: 0 0 20px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+    .ticket { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; }
+    .ticket-top { padding: 20px; background: linear-gradient(160deg, var(--red), var(--red-dark)); }
+    .ticket-top h2 { margin: 2px 0 2px; font-size: 32px; }
+    .ticket-top small { color: rgba(255,255,255,.8); font-size: 11px; }
+    .ticket-info { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 18px 20px; }
+    .ticket-info span { display: block; color: var(--muted); font-size: 10px; }
+    .ticket-info b { font-size: 13px; font-weight: 600; }
+    .perforation { position: relative; margin: 0 14px; border-top: 2px dashed var(--line); }
+    .perforation::before, .perforation::after { content: ""; position: absolute; top: -14px; width: 26px; height: 26px; border-radius: 50%; background: var(--screen); }
+    .perforation::before { left: -27px; }
+    .perforation::after { right: -27px; }
+    .ticket-bottom { display: grid; justify-items: center; gap: 12px; padding: 20px; }
+    .qr { display: grid; grid-template-columns: repeat(11, 1fr); gap: 2px; width: 138px; height: 138px; padding: 8px; border-radius: 12px; background: #fff; }
+    .qr i { background: transparent; }
+    .qr i.on { background: #0a0a0b; }
+    .token { font-family: "Bebas Neue", sans-serif; font-size: 34px; letter-spacing: .14em; color: var(--red); line-height: 1; }
+    .ticket-bottom small { color: var(--muted); font-size: 10px; text-align: center; }
+
+    .design-notes { max-width: 1120px; margin: 0 auto 44px; padding: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+    .design-notes strong { color: var(--ink); }
+
+    @media (max-width: 1190px) { .screen-grid { grid-template-columns: repeat(2, 360px); } }
+    @media (max-width: 790px) { .screen-grid { grid-template-columns: minmax(0, 360px); } .design-notes { margin-right: 16px; margin-left: 16px; } }
+    @media (max-width: 390px) { .screen-grid { grid-template-columns: 1fr; padding: 0 10px 30px; } .phone { width: 100%; } }
+
+    /* White and red theme overrides */
+    :root { --page:#f1f1f3; --surface:#ffffff; --screen:#ffffff; --ink:#1a1a1d; --muted:#74747d; --red-dark:#b3070f; --red-soft:#fdeaec; --line:#e8e8ec; --booked:#c4c4cb; }
+    .p2 { background: linear-gradient(160deg,#ff3b44 0%,#b3070f 60%,#5c0308 100%); }
+    .p3 { background: linear-gradient(160deg,#ff6b73 0%,#e50914 55%,#7a0a10 100%); }
+    .p4 { background: linear-gradient(160deg,#e50914 0%,#8f0710 80%); }
+    .seat { border-color:#d2d2d9; background:#f0f0f3; }
+    .seat.booked { background: repeating-linear-gradient(45deg,#c4c4cb,#c4c4cb 4px,#a3a3ad 4px,#a3a3ad 8px); border-color:#c4c4cb; }
+    .seat.selected { background:var(--red); border-color:#ff5c64; }
+    .legend i { background:#f0f0f3; border-color:#d2d2d9; }
+    .legend i.b { background:#c4c4cb; border-color:#c4c4cb; }
+    .legend i.s { background:var(--red); border-color:var(--red); }
+    .tag { color:var(--red); }
+    .tag.grey { color:var(--muted); }
+    .method .ico { background:#f0f0f3; }
+    .method .dot { border-color:#b5b5bd; }
+    .qr { border:1px solid var(--line); }
+    .dimmed { filter: blur(3px) brightness(.85); }
+    .logo { display:grid; place-items:center; width:72px; height:72px; margin-bottom:22px; border-radius:22px; background:var(--red); font-size:34px; box-shadow:0 0 0 10px var(--red-soft); }
+    .bottom-nav { height:72px; grid-template-columns:repeat(2,1fr); border-radius:20px; box-shadow:0 6px 20px rgba(0,0,0,.12); }
+    .nav-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:#55555e; font-size:12px; font-weight:500; }
+    .nav-item.active { color:var(--red); font-weight:700; }
+  </style>
+</head>
+<body>
+  <header class="review-header">
+    <span>Semester project design</span>
+    <h1>Crimson Cinemas ticket booking app</h1>
+    <p>Eight screens in a white and red theme: login, home, movie details, seat booking, payment, booking confirmation pop up, ticket token, and settings. Seats on the booking screen are clickable.</p>
+  </header>
+
+  <main class="screen-grid">
+
+    <!-- 1 LOGIN -->
+    <section data-screen="login">
+      <div class="screen-label"><strong>01 Login</strong><span>Sign in to the app</span></div>
+      <div class="phone">
+        <div class="status-bar"><span>9:41</span><span class="status-icons">● ◒ ▰</span></div>
+        <div class="content no-nav" style="display:flex;flex-direction:column;justify-content:center;padding-bottom:30px">
+          <div class="logo">🎬</div>
+          <div class="brand" style="font-size:40px">Crimson <i>Cinemas</i></div>
+          <p class="desc" style="margin:8px 0 26px">Sign in to book your seats.</p>
+          <label>Email<input value="hanzala@example.com" aria-label="Email"></label>
+          <label>Password<input type="password" value="12345678" aria-label="Password"></label>
+          <button class="primary-button">Sign in</button>
+          <button class="ghost-button">Continue as guest</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 HOME -->
+    <section data-screen="home">
+      <div class="screen-label"><strong>02 Home</strong><span>Cinema and movies</span></div>
+      <div class="phone">
+        <div class="status-bar"><span>9:41</span><span class="status-icons">● ◒ ▰</span></div>
+        <div class="content">
+          <div class="topbar">
+            <div><div class="brand">Crimson <i>Cinemas</i></div><div class="sub">⌖ Saddar Branch, Peshawar</div></div>
+            <button class="icon-btn" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+          </div>
+          <div class="chips"><button class="chip active">Now showing</button><button class="chip">Coming soon</button><button class="chip">Offers</button></div>
+          <div class="poster p1 hero"><small>★ 8.6 · Featured</small>Midnight<br>Protocol</div>
+          <div class="section-title"><h3>Now showing</h3><a href="#details">See all</a></div>
+          <div class="movie-grid">
+            <div class="movie"><div class="poster p2">Red Horizon</div><strong>Red Horizon</strong><span>Action · 2h 10m</span></div>
+            <div class="movie"><div class="poster p3">Last Signal</div><strong>Last Signal</strong><span>Thriller · 1h 55m</span></div>
+            <div class="movie"><div class="poster p4">Velvet Night</div><strong>Velvet Night</strong><span>Drama · 2h 02m</span></div>
+            <div class="movie"><div class="poster p1">Iron Dust</div><strong>Iron Dust</strong><span>Western · 2h 20m</span></div>
+          </div>
+        </div>
+        <nav class="bottom-nav"><button class="nav-item active"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></button><button class="nav-item"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg><span>My ticket</span></button></nav>
+      </div>
+    </section>
+
+    <!-- 2 MOVIE DETAILS -->
+    <section data-screen="details" id="details">
+      <div class="screen-label"><strong>03 Movie details</strong><span>After tapping a movie</span></div>
+      <div class="phone">
+        <div class="status-bar"><span>9:41</span><span class="status-icons">● ◒ ▰</span></div>
+        <div class="content no-nav" style="padding-bottom:100px">
+          <div class="poster p1 banner">Midnight<br>Protocol</div>
+          <div class="topbar" style="position:absolute;top:44px;left:20px;right:20px;margin:0"><button class="icon-btn" aria-label="Back">←</button><button class="icon-btn" aria-label="Save">♡</button></div>
+          <h3 style="font-size:18px">Midnight Protocol</h3>
+          <div class="tags"><span class="tag">★ 8.6 IMDb</span><span class="tag grey">Action</span><span class="tag grey">Thriller</span><span class="tag grey">2h 15m</span><span class="tag grey">PG-13</span></div>
+          <h3 style="margin-bottom:6px">Story</h3>
+          <p class="desc">A retired security analyst gets one coded message at midnight. To stop a city-wide blackout, she has six hours to trace the sender across a sleeping city.</p>
+          <h3 style="margin:18px 0 10px">Cast</h3>
+          <div class="cast"><div><b>SK</b>S. Khan</div><div><b>AR</b>A. Raza</div><div><b>LM</b>L. Moore</div><div><b>DT</b>D. Tariq</div></div>
+          <h3 style="margin:18px 0 10px">Today’s showtimes</h3>
+          <div class="chips" style="flex-wrap:wrap"><button class="chip">1:00 PM</button><button class="chip active">4:30 PM</button><button class="chip">7:45 PM</button><button class="chip">10:30 PM</button></div>
+        </div>
+        <div class="sticky-cta"><button class="primary-button">Book seats · Rs. 900</button></div>
+      </div>
+    </section>
+
+    <!-- 3 SEATS -->
+    <section data-screen="seats">
+      <div class="screen-label"><strong>04 Seat booking</strong><span>Tap a seat to select</span></div>
+      <div class="phone">
+        <div class="status-bar"><span>9:41</span><span class="status-icons">● ◒ ▰</span></div>
+        <div class="content no-nav" style="padding-bottom:120px">
+          <div class="topbar"><button class="icon-btn" aria-label="Back">←</button><div style="text-align:center"><h3>Midnight Protocol</h3><div class="sub">Today · 4:30 PM · Hall 2</div></div><span style="width:44px"></span></div>
+          <div class="screen-curve">SCREEN</div>
+          <div class="seat-map" id="seatMap"></div>
+          <div class="legend"><span><i></i>Available</span><span><i class="s"></i>Selected</span><span><i class="b"></i>Booked</span></div>
+        </div>
+        <div class="sticky-cta card" style="padding:14px">
+          <div class="summary-row" style="padding-top:0"><span id="seatList">Seats: C4, C5</span><b id="seatTotal">Rs. 1,800</b></div>
+          <button class="primary-button">Continue to payment</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 PAYMENT -->
+    <section data-screen="payment">
+      <div class="screen-label"><strong>05 Payment</strong><span>Pay for tickets</span></div>
+      <div class="phone">
+        <div class="status-bar"><span>9:41</span><span class="status-icons">● ◒ ▰</span></div>
+        <div class="content no-nav">
+          <div class="topbar"><button class="icon-btn" aria-label="Back">←</button><h3>Payment</h3><span style="width:44px"></span></div>
+          <div class="card">
+            <div class="summary-row" style="padding-top:0"><span>Movie</span><b>Midnight Protocol</b></div>
+            <div class="summary-row"><span>Show</span><b>Today · 4:30 PM</b></div>
+            <div class="summary-row"><span>Seats</span><b>C4, C5</b></div>
+            <div class="summary-row"><span>Service fee</span><b>Rs. 50</b></div>
+            <div class="summary-row total"><span>Total</span><b>Rs. 1,850</b></div>
+          </div>
+          <h3 style="margin:20px 0 12px">Payment method</h3>
+          <div class="method active"><span class="ico">CARD</span>Debit / credit card<span class="dot"></span></div>
+          <div class="method"><span class="ico">EP</span>Easypaisa<span class="dot"></span></div>
+          <div class="method"><span class="ico">JC</span>JazzCash<span class="dot"></span></div>
+          <div style="margin-top:16px">
+            <label>Card number<input value="4242 4242 4242 4242" aria-label="Card number"></label>
+            <div class="two"><label>Expiry<input value="08 / 28" aria-label="Expiry"></label><label>CVV<input value="•••" aria-label="CVV"></label></div>
+          </div>
+          <button class="primary-button">Pay Rs. 1,850</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 CONFIRMATION POP UP -->
+    <section data-screen="confirmed">
+      <div class="screen-label"><strong>06 Booking confirmed</strong><span>Pop up notification</span></div>
+      <div class="phone">
+        <div class="status-bar"><span>9:41</span><span class="status-icons">● ◒ ▰</span></div>
+        <div class="content no-nav dimmed">
+          <div class="topbar"><button class="icon-btn">←</button><h3>Payment</h3><span style="width:44px"></span></div>
+          <div class="card"><div class="summary-row"><span>Movie</span><b>Midnight Protocol</b></div><div class="summary-row"><span>Seats</span><b>C4, C5</b></div><div class="summary-row total"><span>Total</span><b>Rs. 1,850</b></div></div>
+          <div class="method active" style="margin-top:20px"><span class="ico">CARD</span>Debit / credit card<span class="dot"></span></div>
+          <button class="primary-button">Pay Rs. 1,850</button>
+        </div>
+        <div class="overlay">
+          <div class="modal" role="dialog" aria-label="Booking confirmed">
+            <div class="check">✓</div>
+            <h2>Booking confirmed</h2>
+            <p>Your payment of Rs. 1,850 was received. Seats C4 and C5 are reserved for Midnight Protocol, today at 4:30 PM.</p>
+            <button class="primary-button">View my ticket</button>
+            <button class="ghost-button">Back to home</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 TICKET TOKEN -->
+    <section data-screen="ticket">
+      <div class="screen-label"><strong>07 Ticket token</strong><span>Show at the entrance</span></div>
+      <div class="phone">
+        <div class="status-bar"><span>9:41</span><span class="status-icons">● ◒ ▰</span></div>
+        <div class="content no-nav">
+          <div class="topbar"><button class="icon-btn" aria-label="Back">←</button><h3>My ticket</h3><button class="icon-btn" aria-label="Download">↓</button></div>
+          <div class="ticket">
+            <div class="ticket-top"><small>Crimson Cinemas · Saddar Branch</small><h2>Midnight Protocol</h2><small>Action · Thriller · 2h 15m</small></div>
+            <div class="ticket-info">
+              <div><span>Date</span><b>27 Nov 2026</b></div>
+              <div><span>Time</span><b>4:30 PM</b></div>
+              <div><span>Hall</span><b>Hall 2</b></div>
+              <div><span>Seats</span><b>C4, C5</b></div>
+            </div>
+            <div class="perforation"></div>
+            <div class="ticket-bottom">
+              <div class="qr" id="qr" aria-label="QR code"></div>
+              <div class="token">CC-48271</div>
+              <small>Ticket token. Show this code at the entrance gate. Arrive 15 minutes before the show.</small>
+            </div>
+          </div>
+          <button class="ghost-button" style="margin-top:16px">Back to home</button>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 8 SETTINGS -->
+    <section data-screen="settings">
+      <div class="screen-label"><strong>08 Settings</strong><span>Opened from the gear icon</span></div>
+      <div class="phone">
+        <div class="status-bar"><span>9:41</span><span class="status-icons">● ◒ ▰</span></div>
+        <div class="content">
+          <div class="topbar"><button class="icon-btn" aria-label="Back">←</button><h3>Settings</h3><span style="width:44px"></span></div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="summary-row" style="padding-top:0"><span>Signed in as</span><b>hanzala</b></div>
+            <div class="summary-row"><span>Cinema</span><b>Crimson Cinemas, Saddar</b></div>
+            <div class="summary-row"><span>Language</span><b>English</b></div>
+          </div>
+          <div class="method active"><span class="ico">ON</span>Booking notifications<span class="dot"></span></div>
+          <div class="method"><span class="ico">OFF</span>Show time reminders<span class="dot"></span></div>
+          <button class="ghost-button" style="margin-top:20px">Sign out</button>
+        </div>
+        <nav class="bottom-nav"><button class="nav-item"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></button><button class="nav-item"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg><span>My ticket</span></button></nav>
+      </div>
+    </section>
+
+  </main>
+
+  <aside class="design-notes">
+    <strong>Design notes:</strong> the theme uses white backgrounds with one red accent (#e50914) for actions, selected items, and the ticket token. Seat colors are different on purpose: light grey is available, red is selected, and striped grey is booked. The bottom bar uses larger icons for Home and My ticket, and the gear icon on the home screen opens Settings.
+  </aside>
+
+  <script>
+    // Seat map: 6 rows x 8 seats, aisle after seat 4
+    const booked = ['A2','A3','B5','B6','C1','C2','D4','D7','E3','E8','F5','F6'];
+    const selected = new Set(['C4','C5']);
+    const map = document.getElementById('seatMap');
+    'ABCDEF'.split('').forEach(r => {
+      const row = document.createElement('div');
+      row.className = 'seat-row';
+      row.innerHTML = '<em>' + r + '</em>';
+      for (let n = 1; n <= 8; n++) {
+        if (n === 5) { const g = document.createElement('button'); g.className = 'seat gap'; row.appendChild(g); }
+        const id = r + n, b = document.createElement('button');
+        b.className = 'seat' + (booked.includes(id) ? ' booked' : '') + (selected.has(id) ? ' selected' : '');
+        b.title = id; b.setAttribute('aria-label', 'Seat ' + id);
+        if (!booked.includes(id)) b.onclick = () => {
+          selected.has(id) ? selected.delete(id) : selected.add(id);
+          b.classList.toggle('selected');
+          const list = [...selected].sort();
+          document.getElementById('seatList').textContent = list.length ? 'Seats: ' + list.join(', ') : 'No seats selected';
+          document.getElementById('seatTotal').textContent = 'Rs. ' + (list.length * 900).toLocaleString();
+        };
+        row.appendChild(b);
+      }
+      map.appendChild(row);
+    });
+
+    // Decorative QR pattern with fixed corner markers
+    const qr = document.getElementById('qr');
+    const pattern = '10110100110 01001011001 11010010111 00101101001 10011011010 01110100101 11001010011 00110111001 10101001101 01011010110 11010101001'.split(' ');
+    pattern.forEach((line, y) => [...line].forEach((c, x) => {
+      const i = document.createElement('i');
+      const corner = (x < 3 && y < 3) || (x > 7 && y < 3) || (x < 3 && y > 7);
+      if (c === '1' || corner) i.className = 'on';
+      qr.appendChild(i);
+    }));
+  </script>
+</body>
+</html>
